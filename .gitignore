@@ -26,3 +26,12 @@ datasets/
 Thumbs.db
 .vscode/
 .idea/
+
+# Photos and generated data (too large for git; labels in data/labels ARE kept)
+*.zip
+disease_detection/data/real_photos/
+disease_detection/data/images/
+disease_detection/data/yolo/
+runs/
+disease_detection/runs/
+**/*_result.jpg

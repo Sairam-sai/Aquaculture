@@ -1,0 +1,15 @@
+{
+ "image": "IMG_3186.jpg",
+ "width": 1200,
+ "height": 1600,
+ "done": false,
+ "boxes": [
+  {
+   "x1": 207,
+   "y1": 573,
+   "x2": 446,
+   "y2": 843,
+   "cls": null
+  }
+ ]
+}

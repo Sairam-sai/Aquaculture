@@ -1,0 +1,15 @@
+{
+ "image": "IMG_3213.jpg",
+ "width": 1200,
+ "height": 1600,
+ "done": false,
+ "boxes": [
+  {
+   "x1": 146,
+   "y1": 752,
+   "x2": 369,
+   "y2": 1101,
+   "cls": null
+  }
+ ]
+}

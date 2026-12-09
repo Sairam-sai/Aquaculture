@@ -1,0 +1,15 @@
+{
+ "image": "IMG_3134.jpg",
+ "width": 1600,
+ "height": 1200,
+ "done": false,
+ "boxes": [
+  {
+   "x1": 1300,
+   "y1": 0,
+   "x2": 1600,
+   "y2": 79,
+   "cls": null
+  }
+ ]
+}
