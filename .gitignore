@@ -35,3 +35,4 @@ disease_detection/data/yolo/
 runs/
 disease_detection/runs/
 **/*_result.jpg
+disease_detection/logs/
