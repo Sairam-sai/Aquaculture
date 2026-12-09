@@ -6,3 +6,15 @@ A website for monitoring an aquaculture pond, with four modules:
 2. **Disease Detection**: detect shrimp diseases
 3. **Aerator Monitoring**: check whether the aerators are working
 4. **Predator Detection**: detect predators in or around the pond
+
+## Run the website
+
+Double-click `website\run.bat`, then open http://localhost:8000
+(or `python website/app.py`; add `--lan` to open it from a phone on the same Wi-Fi).
+
+| Module | Status | Folder |
+|---|---|---|
+| 1. Shrimp counting | coming soon | |
+| 2. Disease detection | ready | `disease_detection/` (model, training, labels) |
+| 3. Aerator check | coming soon | |
+| 4. Predator detection | coming soon | |

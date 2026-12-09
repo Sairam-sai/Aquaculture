@@ -1,0 +1,6 @@
+# CPU PyTorch first:  pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
+ultralytics==8.4.226
+fastapi
+uvicorn
+python-multipart
+pillow
