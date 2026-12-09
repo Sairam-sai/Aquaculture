@@ -2,28 +2,28 @@
  "image": "IMG_3146.jpg",
  "width": 1600,
  "height": 1200,
- "done": false,
+ "done": true,
  "boxes": [
   {
    "x1": 742,
    "y1": 258,
    "x2": 996,
    "y2": 503,
-   "cls": null
+   "cls": 0
   },
   {
    "x1": 925,
    "y1": 556,
    "x2": 1132,
    "y2": 785,
-   "cls": null
+   "cls": 0
   },
   {
    "x1": 772,
    "y1": 553,
    "x2": 931,
    "y2": 802,
-   "cls": null
+   "cls": 0
   }
  ]
 }

@@ -2,21 +2,21 @@
  "image": "IMG_3215.jpg",
  "width": 1200,
  "height": 1600,
- "done": false,
+ "done": true,
  "boxes": [
   {
    "x1": 701,
    "y1": 471,
    "x2": 888,
    "y2": 686,
-   "cls": null
+   "cls": 3
   },
   {
    "x1": 185,
    "y1": 729,
    "x2": 423,
    "y2": 1043,
-   "cls": null
+   "cls": 3
   }
  ]
 }

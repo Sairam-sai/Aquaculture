@@ -2,6 +2,14 @@
  "image": "IMG_3183.jpg",
  "width": 1200,
  "height": 1600,
- "done": false,
- "boxes": []
+ "done": true,
+ "boxes": [
+  {
+   "x1": 428.1,
+   "y1": 754.0,
+   "x2": 730.6,
+   "y2": 1087.2,
+   "cls": 0
+  }
+ ]
 }

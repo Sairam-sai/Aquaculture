@@ -2,21 +2,21 @@
  "image": "IMG_3205.jpg",
  "width": 1200,
  "height": 1600,
- "done": false,
+ "done": true,
  "boxes": [
   {
    "x1": 228,
    "y1": 951,
    "x2": 576,
    "y2": 1179,
-   "cls": null
+   "cls": 0
   },
   {
    "x1": 623,
    "y1": 639,
    "x2": 877,
    "y2": 928,
-   "cls": null
+   "cls": 0
   }
  ]
 }

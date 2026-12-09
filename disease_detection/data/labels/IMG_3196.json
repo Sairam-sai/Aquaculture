@@ -2,21 +2,14 @@
  "image": "IMG_3196.jpg",
  "width": 1600,
  "height": 1200,
- "done": false,
+ "done": true,
  "boxes": [
-  {
-   "x1": 0,
-   "y1": 802,
-   "x2": 133,
-   "y2": 1200,
-   "cls": null
-  },
   {
    "x1": 509,
    "y1": 560,
    "x2": 720,
    "y2": 890,
-   "cls": null
+   "cls": 2
   }
  ]
 }

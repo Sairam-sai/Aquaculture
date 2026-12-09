@@ -2,14 +2,14 @@
  "image": "IMG_3158.jpg",
  "width": 1600,
  "height": 1200,
- "done": false,
+ "done": true,
  "boxes": [
   {
    "x1": 655,
    "y1": 513,
    "x2": 893,
    "y2": 797,
-   "cls": null
+   "cls": 3
   }
  ]
 }

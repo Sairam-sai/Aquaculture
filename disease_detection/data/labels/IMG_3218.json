@@ -2,21 +2,21 @@
  "image": "IMG_3218.jpg",
  "width": 1200,
  "height": 1600,
- "done": false,
+ "done": true,
  "boxes": [
   {
    "x1": 520,
    "y1": 423,
    "x2": 795,
    "y2": 597,
-   "cls": null
+   "cls": 1
   },
   {
    "x1": 314,
    "y1": 697,
    "x2": 620,
    "y2": 981,
-   "cls": null
+   "cls": 1
   }
  ]
 }

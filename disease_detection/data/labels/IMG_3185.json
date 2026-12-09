@@ -2,6 +2,14 @@
  "image": "IMG_3185.jpg",
  "width": 1200,
  "height": 1600,
- "done": false,
- "boxes": []
+ "done": true,
+ "boxes": [
+  {
+   "x1": 467.6,
+   "y1": 939.6,
+   "x2": 752.5,
+   "y2": 1274.2,
+   "cls": 0
+  }
+ ]
 }
