@@ -25,7 +25,7 @@ LABEL = {"healthy": "healthy (no marks)", "white_spot": "white spot", "red_head"
 def analyze(model, path, conf=0.35):
     im = ImageOps.exif_transpose(Image.open(path)).convert("RGB")
     im.thumbnail((1600, 1600))
-    r = model.predict(im, conf=conf, imgsz=832, device="cpu", verbose=False)[0]
+    r = model.predict(im, conf=conf, imgsz=960, device="cpu", agnostic_nms=True, verbose=False)[0]
     shrimps = []
     # Read left-to-right, top-to-bottom so the numbering matches the picture.
     order = sorted(range(len(r.boxes)), key=lambda i: (round(float(r.boxes.xyxy[i][1]) / 200), float(r.boxes.xyxy[i][0])))
