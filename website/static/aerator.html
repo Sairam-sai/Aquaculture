@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aerator Monitoring · AquaSustain Systems</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<script src="/static/layout.js"></script>
+<main>
+  <span class="num-label">SECTION 3</span>
+  <h1>Aerator Monitoring</h1>
+  <p class="lead">Record a short video (5-10 seconds) of the aerator with the phone held still.
+    A running aerator moves the water and throws up white foam; AquaSustain measures both.</p>
+
+  <div id="upload" class="upload">
+    <strong>Drop an aerator video here</strong>
+    <p>or</p>
+    <label class="btn">Choose video<input type="file" accept="video/*" hidden></label>
+    <label class="btn secondary">Record video<input type="file" accept="video/*" capture="environment" hidden></label>
+    <details class="settings">
+      <summary>Thresholds (calibration)</summary>
+      <label>Water motion <input id="motion_thr" type="number" step="0.5" value="12"></label>
+      <label>White foam <input id="foam_thr" type="number" step="0.01" value="0.08"></label>
+      <p>Record one clip with the aerator ON and one with it OFF from the same spot, and set each threshold
+        halfway between the two values shown in the results.</p>
+    </details>
+  </div>
+  <div id="status" class="status hidden"></div>
+
+  <section id="result" class="result hidden">
+    <div class="photo"><img id="frame" alt="First frame of the video"></div>
+    <div class="panel">
+      <p class="verdict" id="verdict"></p>
+      <p class="verdict-sub" id="sub"></p>
+      <div class="alert" id="alert"></div>
+      <div id="meters"></div>
+      <p class="note">The aerator counts as working when either measure is above its threshold (the dark line).</p>
+    </div>
+  </section>
+</main>
+<script src="/static/common.js"></script>
+<script>
+  function meter(label, value, thr, on, max) {
+    const pct = (v) => Math.min(100, (v / max) * 100);
+    return `<div class="meter"><div class="meter-head"><span>${label}</span><b>${value}</b></div>
+      <div class="bar"><div class="fill ${on ? "on" : ""}" style="width:${pct(value)}%"></div>
+      <div class="thr" style="left:${pct(thr)}%"></div></div>
+      <div class="meter-foot">threshold ${thr} · ${on ? "above" : "below"}</div></div>`;
+  }
+  setupUpload(async (file) => {
+    const d = await send("/api/aerator", "video", file, "Measuring water motion and foam&hellip; (up to a minute for long videos)",
+      { motion_thr: $("motion_thr").value, foam_thr: $("foam_thr").value });
+    if (!d) return;
+    $("frame").src = d.image;
+    $("verdict").textContent = d.running ? "Aerator is working" : "Aerator is NOT working";
+    $("sub").textContent = `Checked ${d.frames} frames` + (d.seconds ? ` (${d.seconds} s of video)` : "");
+    $("alert").className = "alert " + (d.running ? "ok" : "bad");
+    $("alert").textContent = d.running ? "Water is moving / foaming: the aerator is running."
+                                       : "Calm water and no foam: check the aerator and its power supply.";
+    $("meters").innerHTML = meter("Water motion", d.motion, d.motion_thr, d.motion_on, Math.max(d.motion, d.motion_thr) * 1.5)
+      + meter("White foam", d.foam, d.foam_thr, d.foam_on, Math.max(d.foam, d.foam_thr) * 1.5);
+  });
+</script>
+</body>
+</html>

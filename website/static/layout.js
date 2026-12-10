@@ -1,12 +1,12 @@
 // Shared header and footer for every AquaSustain Systems page.
 const SECTIONS = [
-  { path: "/count",    num: 1, title: "Shrimp Counting",    ready: false,
+  { path: "/count",    num: 1, title: "Shrimp Counting",    ready: true,
     text: "Count the shrimps in a photo of the tray or the pond." },
   { path: "/disease",  num: 2, title: "Disease Detection",  ready: true,
     text: "Finds every shrimp on the feeding tray and marks it healthy, white spot, red head or black head." },
-  { path: "/aerator",  num: 3, title: "Aerator Monitoring", ready: false,
+  { path: "/aerator",  num: 3, title: "Aerator Monitoring", ready: true,
     text: "Checks whether each aerator in the pond is working." },
-  { path: "/predator", num: 4, title: "Predator Detection", ready: false,
+  { path: "/predator", num: 4, title: "Predator Detection", ready: true,
     text: "Spots birds and other predators in or around the pond." },
 ];
 

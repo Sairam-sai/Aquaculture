@@ -38,3 +38,5 @@ disease_detection/logs/
 
 # Trained models are kept (small enough for GitHub)
 !disease_detection/models/*.pt
+!shrimp_counting/models/*.pt
+!predator_detection/models/*.pt

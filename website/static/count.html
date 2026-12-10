@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shrimp Counting · AquaSustain Systems</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<script src="/static/layout.js"></script>
+<main>
+  <span class="num-label">SECTION 1</span>
+  <h1>Shrimp Counting</h1>
+  <p class="lead">Take a photo of the feeding tray from above. AquaSustain counts the shrimps, the feed
+    pellets left over and the feces strings, and checks whether the shrimps are an even size.</p>
+
+  <div id="upload" class="upload">
+    <strong>Drop a tray photo here</strong>
+    <p>or</p>
+    <label class="btn">Choose photo<input type="file" accept="image/*" hidden></label>
+    <label class="btn secondary">Take photo<input type="file" accept="image/*" capture="environment" hidden></label>
+  </div>
+  <div id="status" class="status hidden"></div>
+
+  <section id="result" class="result hidden">
+    <div class="photo"><canvas id="canvas"></canvas></div>
+    <div class="panel">
+      <p class="verdict" id="verdict"></p>
+      <p class="verdict-sub">counted on the tray</p>
+      <div class="tiles" id="tiles"></div>
+      <div class="alert" id="alert"></div>
+      <p class="note">Feed pellets left on the tray show how much the shrimps ate: many pellets left means
+        they ate less, so consider reducing the next feed. Size spread compares the shrimps' sizes;
+        above 0.30 the sizes are uneven.</p>
+    </div>
+  </section>
+</main>
+<script src="/static/common.js"></script>
+<script>
+  const COLORS = { shrimp: "#ea580c", feed: "#ca8a04", feces: "#7c3aed" };
+  const NAMES = { shrimp: "Shrimp", feed: "Feed", feces: "Feces" };
+  setupUpload(async (file) => {
+    const d = await send("/api/count", "image", file, "Counting the shrimps&hellip;");
+    if (!d) return;
+    let n = 0;
+    const items = d.detections.map((x) => ({
+      box: x.box, color: COLORS[x.name] || "#0b6e79",
+      label: x.name === "shrimp" ? String(++n) : NAMES[x.name] || x.name,
+    }));
+    boxViewer($("canvas"), d.image, d.width, d.height, items);
+    $("verdict").textContent = `${d.shrimp} shrimp${d.shrimp === 1 ? "" : "s"}`;
+    const tile = (n, label, color) =>
+      `<div class="tile${n ? "" : " zero"}" style="--c:${color}"><div class="n">${n}</div><div class="l">${label}</div></div>`;
+    $("tiles").innerHTML = tile(d.shrimp, "Shrimps", COLORS.shrimp) + tile(d.feed, "Feed pellets left", COLORS.feed)
+      + tile(d.feces, "Feces strings", COLORS.feces)
+      + `<div class="tile${d.size_cv === null ? " zero" : ""}" style="--c:#0b6e79"><div class="n">${d.size_cv ?? "–"}</div><div class="l">Size spread</div></div>`;
+    const a = $("alert");
+    if (d.size_cv === null) { a.className = "alert hidden"; }
+    else if (d.size_cv > 0.3) { a.className = "alert bad"; a.textContent = "Uneven shrimp sizes: check growth and watch for EHP."; }
+    else { a.className = "alert ok"; a.textContent = "Shrimp sizes are even."; }
+  });
+</script>
+</body>
+</html>

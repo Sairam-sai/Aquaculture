@@ -109,3 +109,22 @@ footer { text-align: center; color: var(--muted); font-size: .85rem; padding: 20
 .soon-box { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 28px; max-width: 640px; }
 .soon-box p { margin: 6px 0 0; color: var(--muted); }
 @media (max-width: 700px) { .topbar .inner { flex-wrap: wrap; } .topbar nav { margin-left: 0; } .hero h1 { font-size: 1.8rem; } }
+
+/* photo results shown as <img> (aerator) */
+.photo img { width: 100%; height: auto; display: block; border-radius: 6px; }
+
+/* aerator thresholds */
+.settings { margin: 18px auto 0; max-width: 520px; text-align: left; font-size: .92rem; }
+.settings summary { cursor: pointer; color: var(--brand); font-weight: 600; text-align: center; }
+.settings label { display: inline-flex; align-items: center; gap: 8px; margin: 12px 14px 0 0; }
+.settings input { width: 90px; padding: 6px 8px; border: 1px solid var(--line); border-radius: 7px; font: inherit; }
+.settings p { color: var(--muted); margin: 10px 0 0; }
+
+/* aerator meters */
+.meter { margin-bottom: 18px; }
+.meter-head { display: flex; justify-content: space-between; margin-bottom: 6px; }
+.bar { position: relative; height: 14px; background: #e8eef0; border-radius: 7px; }
+.fill { height: 100%; border-radius: 7px; background: #9aa9b0; }
+.fill.on { background: var(--healthy); }
+.thr { position: absolute; top: -4px; bottom: -4px; width: 3px; background: var(--ink); border-radius: 2px; }
+.meter-foot { color: var(--muted); font-size: .82rem; margin-top: 4px; }

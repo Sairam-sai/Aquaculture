@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Predator Detection · AquaSustain Systems</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<script src="/static/layout.js"></script>
+<main>
+  <span class="num-label">SECTION 4</span>
+  <h1>Predator Detection</h1>
+  <p class="lead">Upload a photo of the pond or a camera snapshot. AquaSustain looks for birds (herons, egrets,
+    cormorants), dogs, cats, snakes, lizards, frogs, crabs and people.</p>
+
+  <div id="upload" class="upload">
+    <strong>Drop a pond photo here</strong>
+    <p>or</p>
+    <label class="btn">Choose photo<input type="file" accept="image/*" hidden></label>
+    <label class="btn secondary">Take photo<input type="file" accept="image/*" capture="environment" hidden></label>
+  </div>
+  <div id="status" class="status hidden"></div>
+
+  <section id="result" class="result hidden">
+    <div class="photo"><canvas id="canvas"></canvas></div>
+    <div class="panel">
+      <p class="verdict" id="verdict"></p>
+      <div class="alert" id="alert"></div>
+      <table id="table">
+        <thead><tr><th>#</th><th>Detected</th><th class="conf">Confidence</th></tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+      <p class="note">Hover over a row to find it in the photo. Confidence is how sure the model is (100% = certain).</p>
+    </div>
+  </section>
+</main>
+<script src="/static/common.js"></script>
+<script>
+  const LABEL = { heron_egret: "Heron / egret", cormorant: "Cormorant", other_bird: "Other bird", dog: "Dog",
+    cat: "Cat", snake: "Snake", lizard: "Lizard", frog: "Frog", crab: "Crab", person: "Person" };
+  const color = (n) => n === "person" ? "#ea580c" : "#dc2626";
+  setupUpload(async (file) => {
+    const d = await send("/api/predator", "image", file, "Looking for predators&hellip;");
+    if (!d) return;
+    const items = d.detections.map((x, i) => ({ box: x.box, color: color(x.name), label: `${i + 1} ${LABEL[x.name] || x.name}` }));
+    const draw = boxViewer($("canvas"), d.image, d.width, d.height, items);
+    const n = d.detections.length, a = $("alert");
+    $("verdict").textContent = n ? `${n} detection${n === 1 ? "" : "s"}` : "Pond is clear";
+    a.className = "alert " + (n ? "bad" : "ok");
+    a.textContent = n ? "Intruder detected: " + Object.entries(d.counts).map(([k, v]) => `${v} ${LABEL[k] || k}`).join(", ")
+                      : "No predators or intruders found in this photo.";
+    $("table").classList.toggle("hidden", !n);
+    $("rows").innerHTML = d.detections.map((x, i) =>
+      `<tr class="row" data-i="${i}"><td>${i + 1}</td><td><span class="dot" style="--c:${color(x.name)}"></span>${LABEL[x.name] || x.name}</td>
+       <td class="conf">${Math.round(x.confidence * 100)}%</td></tr>`).join("");
+    linkRows($("rows"), draw);
+  });
+</script>
+</body>
+</html>
