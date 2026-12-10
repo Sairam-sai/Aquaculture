@@ -1,6 +1,6 @@
-# Aquaculture
+# AquaSustain Systems
 
-A website for monitoring an aquaculture pond, with four modules:
+A website for monitoring a shrimp pond, with four sections:
 
 1. **Shrimp Counting**: detect and count the shrimps
 2. **Disease Detection**: detect shrimp diseases
@@ -12,9 +12,9 @@ A website for monitoring an aquaculture pond, with four modules:
 Double-click `website\run.bat`, then open http://localhost:8000
 (or `python website/app.py`; add `--lan` to open it from a phone on the same Wi-Fi).
 
-| Module | Status | Folder |
+| Section | Status | Folder |
 |---|---|---|
-| 1. Shrimp counting | coming soon | |
-| 2. Disease detection | ready | `disease_detection/` (model, training, labels) |
-| 3. Aerator check | coming soon | |
-| 4. Predator detection | coming soon | |
+| 1. Shrimp Counting | coming soon | |
+| 2. Disease Detection | ready | `disease_detection/` (model, training, labels) |
+| 3. Aerator Monitoring | coming soon | |
+| 4. Predator Detection | coming soon | |

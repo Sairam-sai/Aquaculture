@@ -1,4 +1,4 @@
-"""Aquaculture Monitor website.
+"""AquaSustain Systems website.
 
 Run:  python website/app.py         then open http://localhost:8000
       python website/app.py --lan   also reachable from a phone on the same Wi-Fi
@@ -25,7 +25,7 @@ import predict  # noqa: E402  (disease_detection/scripts/predict.py)
 MAX_UPLOAD = 25 * 1024 * 1024
 CONDITIONS = ["healthy", "white_spot", "red_head", "black_head"]
 
-app = FastAPI(title="Aquaculture Monitor")
+app = FastAPI(title="AquaSustain Systems")
 app.mount("/static", StaticFiles(directory=SITE / "static"), name="static")
 disease_model = YOLO(str(predict.MODEL))
 
@@ -38,6 +38,13 @@ def home():
 @app.get("/disease")
 def disease_page():
     return FileResponse(SITE / "static" / "disease.html")
+
+
+@app.get("/count")
+@app.get("/aerator")
+@app.get("/predator")
+def coming_soon():
+    return FileResponse(SITE / "static" / "soon.html")
 
 
 @app.post("/api/disease")
@@ -75,7 +82,7 @@ if __name__ == "__main__":
     ap.add_argument("--port", type=int, default=8000)
     args = ap.parse_args()
     host = "0.0.0.0" if args.lan else "127.0.0.1"
-    print(f"\n  Aquaculture Monitor:  http://localhost:{args.port}")
+    print(f"\n  AquaSustain Systems:  http://localhost:{args.port}")
     if args.lan:
         try:
             s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)

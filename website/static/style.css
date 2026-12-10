@@ -96,3 +96,16 @@ tr.row:hover, tr.row.hl { background: #f0f7f8; }
 .conf { color: var(--muted); text-align: right; font-variant-numeric: tabular-nums; }
 .note { color: var(--muted); font-size: .85rem; margin-top: 14px; }
 footer { text-align: center; color: var(--muted); font-size: .85rem; padding: 20px; }
+
+/* AquaSustain Systems additions */
+.hero { background: linear-gradient(135deg, #08525a 0%, #0b6e79 55%, #1a8f86 100%); color: #fff; }
+.hero .inner { max-width: 1180px; margin: 0 auto; padding: 56px 20px 60px; }
+.hero h1 { font-size: 2.4rem; margin: 0 0 12px; }
+.hero p { max-width: 640px; margin: 0 0 26px; color: #d7eef0; font-size: 1.08rem; }
+.btn.light { background: #fff; color: var(--brand-dark); text-decoration: none; margin: 0; }
+.btn.light:hover { background: #e6f4f5; }
+.section-title { font-size: 1.3rem; margin: 0 0 16px; }
+.num-label { display: block; font-size: .8rem; font-weight: 700; color: var(--brand); letter-spacing: .04em; margin-bottom: 4px; }
+.soon-box { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 28px; max-width: 640px; }
+.soon-box p { margin: 6px 0 0; color: var(--muted); }
+@media (max-width: 700px) { .topbar .inner { flex-wrap: wrap; } .topbar nav { margin-left: 0; } .hero h1 { font-size: 1.8rem; } }
