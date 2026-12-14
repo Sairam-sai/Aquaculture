@@ -1,42 +1,22 @@
-# Python
-__pycache__/
-*.py[cod]
-venv/
-.venv/
-env/
-
-# Node
-node_modules/
-dist/
-build/
-
-# Environment / secrets
+# secrets
 .env
 .env.*
 
-# Large model weights and datasets
-*.pt
-*.pth
-*.h5
-*.onnx
+# environments and caches
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+
+# data, training output, logs
+*.zip
 datasets/
+runs/
+logs/
+**/*_result.jpg
 
 # OS / editor
 .DS_Store
 Thumbs.db
 .vscode/
 .idea/
-
-# Photos and generated data (too large for git; labels in data/labels ARE kept)
-*.zip
-disease_detection/data/real_photos/
-disease_detection/data/yolo/
-runs/
-disease_detection/runs/
-**/*_result.jpg
-disease_detection/logs/
-
-# Trained models are kept (small enough for GitHub)
-!disease_detection/models/*.pt
-!shrimp_counting/models/*.pt
-!predator_detection/models/*.pt
