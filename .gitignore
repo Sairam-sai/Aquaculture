@@ -1,6 +1,14 @@
-# secrets
+# secrets: never commit
 .env
 .env.*
+pi_token.txt
+raspberry_pi/config.ini
+**/config.ini
+network-config
+user-data
+*.key
+id_*
+*_ed25519*
 
 # environments and caches
 .venv/
@@ -8,12 +16,20 @@ venv/
 __pycache__/
 *.py[cod]
 
-# data, training output, logs
+# data, training output, logs, local copies
 *.zip
 datasets/
 runs/
 logs/
+captures/
+archive/
+build/
+Imager/
 **/*_result.jpg
+
+# downloaded online models (large, re-downloadable: scripts/setup_second_count.py)
+models_online/
+*.ts
 
 # OS / editor
 .DS_Store

@@ -1,0 +1,6 @@
+# Same versions as the PC website (torch is installed separately by install_pi.sh)
+ultralytics==8.4.239
+gradio==6.33.0
+uvicorn
+fastapi
+python-multipart

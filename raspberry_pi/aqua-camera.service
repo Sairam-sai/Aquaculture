@@ -1,0 +1,15 @@
+# Template - install.sh fills in USER and HOME and copies it to /etc/systemd/system/
+[Unit]
+Description=Shrimp tray camera -> Shrimp Health Check website
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=__USER__
+WorkingDirectory=__HOME__/aqua
+ExecStart=/usr/bin/python3 __HOME__/aqua/pi_camera_client.py
+Restart=always
+RestartSec=10
+
+[Install]
+WantedBy=multi-user.target
