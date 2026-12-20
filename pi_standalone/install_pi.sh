@@ -8,10 +8,12 @@ SRC=/boot/firmware/aqua_web
 [ -d "$SRC" ] || SRC=/boot/aqua_web
 APP=~/aqua_web
 echo "== 1/5 Copying the website from the SD card to $APP"
-mkdir -p "$APP/models" "$APP/scripts" "$APP/captures"
-cp "$SRC"/pi_app.py "$SRC"/shrimp_health_app.py "$SRC"/ui_extras.py "$SRC"/requirements_pi.txt "$APP"/
+mkdir -p "$APP/models" "$APP/models_real" "$APP/scripts" "$APP/captures"
+cp "$SRC"/pi_app.py "$SRC"/shrimp_health_app.py "$SRC"/ui_extras.py "$SRC"/real_shrimp.py "$SRC"/gemini_ai.py "$SRC"/roboflow_api.py "$SRC"/requirements_pi.txt "$APP"/
 cp "$SRC"/scripts/aerator.py "$APP/scripts/"
 cp "$SRC"/models/*.pt "$APP/models/"
+cp "$SRC"/models_real/*.pt "$APP/models_real/" 2>/dev/null || true
+mkdir -p "$APP/models_online"; cp "$SRC"/models_online/*.pt "$APP/models_online/" 2>/dev/null || true
 
 echo "== 2/5 Checking system packages (camera)"
 if ! /usr/bin/python3 -c "import picamera2" 2>/dev/null; then

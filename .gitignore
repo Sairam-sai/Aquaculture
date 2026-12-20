@@ -2,6 +2,11 @@
 .env
 .env.*
 pi_token.txt
+gemini_key.txt
+roboflow_key.txt
+site_login.txt
+public_link.txt
+*_key.txt
 raspberry_pi/config.ini
 **/config.ini
 network-config
@@ -36,3 +41,12 @@ models_online/
 Thumbs.db
 .vscode/
 .idea/
+
+# local photos, tools, Hugging Face upload copies
+Images for testing/
+tools/
+tests/
+hf_space/models*/
+hf_space/scripts/
+hf_space/*.py
+!hf_space/app.py

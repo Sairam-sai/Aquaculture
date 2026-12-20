@@ -373,7 +373,7 @@ def pi_refresh(seen):
     return last["verdict_html"], last["result_image"], last["details_md"], when, gal, status, key
 
 
-def build_app(ui, show_api=True):
+def build_app(ui, auth=None, show_api=True):
     from fastapi import FastAPI, File, Form, Header, HTTPException, UploadFile
     from fastapi.concurrency import run_in_threadpool
 
@@ -411,7 +411,44 @@ def build_app(ui, show_api=True):
         return public(PI_RESULTS[-1]) if PI_RESULTS else {}
 
     return gr.mount_gradio_app(app, ui, path="/", theme=gr.themes.Soft(primary_hue="teal"), css=CSS, head=UIX.HEAD,
-                               allowed_paths=[str(CAPTURE_DIR)])
+                               allowed_paths=[str(CAPTURE_DIR)], auth=auth)
+
+
+LOGIN_FILE = Path(__file__).resolve().parent / "site_login.txt"
+
+
+def site_login():
+    """(user, password) for the public link. Made once with a random password, kept in site_login.txt."""
+    if not LOGIN_FILE.exists():
+        LOGIN_FILE.write_text(f"user: sairam\npassword: {secrets.token_urlsafe(9)}\n", encoding="utf-8")
+    d = dict(line.split(":", 1) for line in LOGIN_FILE.read_text(encoding="utf-8").splitlines() if ":" in line)
+    return d["user"].strip(), d["password"].strip()
+
+
+def start_public_link(port):
+    """Starts a Cloudflare quick tunnel (free, no account) and writes the https link to public_link.txt."""
+    import re
+    import subprocess
+    exe = Path(__file__).resolve().parent / "tools" / "cloudflared.exe"
+    out = Path(__file__).resolve().parent / "public_link.txt"
+    if not exe.exists():
+        print("Public link: tools/cloudflared.exe is missing, so only the Wi-Fi link works.")
+        return
+
+    def run():
+        p = subprocess.Popen([str(exe), "tunnel", "--no-autoupdate", "--url", f"http://127.0.0.1:{port}"],
+                             stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, errors="ignore")
+        for line in p.stdout:
+            m = re.search(r"https://[a-z0-9-]+\.trycloudflare\.com", line)
+            if m:
+                out.write_text(m.group(0) + "\n", encoding="utf-8")
+                print("\n==============================================")
+                print(" PUBLIC LINK (open on any phone / computer):")
+                print(" ", m.group(0))
+                print(" Login: see site_login.txt")
+                print("==============================================\n", flush=True)
+
+    threading.Thread(target=run, daemon=True).start()
 
 
 def lan_ips():
@@ -551,6 +588,8 @@ def check_aerator(video, image, motion_thr, foam_thr):
 
 # ------------------------------------------------------------------ UI
 import ui_extras as UIX  # noqa: E402  (look & feel, languages, theme)
+import real_shrimp as RS  # noqa: E402  (real-shrimp models, separate from the 3D-printed ones)
+import gemini_ai as GEM  # noqa: E402  (optional Gemini second opinion)
 CSS = UIX.CSS
 
 
@@ -565,6 +604,9 @@ def build_ui():
             build_home_tab(tabs)
         with gr.Tab("⬆️ Upload photo", id="upload"):
             build_upload_tab(det_ok, main)
+        if RS.available():
+            with gr.Tab("🦐 Real shrimp", id="real"):
+                build_real_tab()
         with gr.Tab("📷 Raspberry Pi camera", id="pi"):
             with gr.Row():
                 take_btn = gr.Button("📸 Take photo now", variant="primary", size="lg", scale=1)
@@ -631,6 +673,73 @@ HOME_CARDS = [("upload", "🦐", "Shrimp health", "Upload a tray photo and find 
               ("pi", "📷", "Raspberry Pi camera", "Automatic photos from the pond camera."),
               ("aerator", "🌀", "Aerator check", "Is the aerator running? Check with a short video."),
               ("predator", "🦅", "Predator alert", "Birds, snakes, crabs or animals near the pond?")]
+if RS.available():
+    HOME_CARDS.insert(1, ("real", "🦞", "Real shrimp", "Count and health check for photos of real shrimp."))
+
+
+def real_check(image, closeup, conf, use_gemini=False, finder=None, feed=None):
+    """Generator: first shows our own result at once, then (if Gemini is on) the AI double-check."""
+    if image is None:
+        raise gr.Error("Please add a photo of real shrimp first.")
+    html, share, vis, md, info = RS.analyse_real(image, finder or None, conf, closeup, feed or RS.FEED_OFF)
+    if not use_gemini or info.get("known_photo"):  # a photo you labelled: your labels are the answer
+        yield html, share, vis, md
+        return
+    if not GEM.available():
+        yield html, share, vis, GEM.SETUP_MD + "\n\n---\n\n" + md
+        return
+    wait = ("<p style='margin-top:8px'><span class='aq-live'></span> 🤖 Checking… (AI double-check with "
+            "Google Gemini, can take up to a minute)</p>")
+    yield html + wait, share, vis, md
+    try:
+        ans, model = GEM.ask(vis, len(info["per_shrimp"]))
+        g_html, g_md = GEM.combine(info, ans)
+        html = g_html + (f"<p style='margin-top:8px'>🟡 Leftover feed: <b>{info['feed_level']}</b> "
+                         f"({info['n_feed']} found).</p>" if info.get("feed_level") else "")
+        md = g_md + f"\n\n_Gemini model: {model}_\n\n---\n\n#### Our model on its own\n\n" + md
+    except RuntimeError as e:
+        md = f"🤖 Gemini check skipped: {e} Showing our own model's result.\n\n---\n\n" + md
+    yield html, share, vis, md
+
+
+def real_from_pi(closeup, conf, use_gemini=False, finder=None, feed=None):
+    if not PI_RESULTS or not os.path.exists(PI_RESULTS[-1].get("photo", "")):
+        raise gr.Error("No photo from the Raspberry Pi camera yet. Press Take photo now on the camera tab first.")
+    rgb = cv2.cvtColor(cv2.imread(PI_RESULTS[-1]["photo"]), cv2.COLOR_BGR2RGB)
+    for out in real_check(rgb, closeup, conf, use_gemini, finder, feed):
+        yield (rgb,) + tuple(out)
+
+
+def build_real_tab():
+    gr.Markdown("**1.** Add a photo of the shrimp in the check tray  →  **2.** Press **🔍 Check shrimp**. "
+                "It counts every shrimp and checks each one for white spot, black gill and yellow head.")
+    with gr.Row():
+        with gr.Column(scale=1):
+            r_img = gr.Image(label="Real shrimp photo", type="numpy", height=380,
+                             sources=["upload", "webcam", "clipboard"])
+            r_btn = gr.Button("🔍 Check shrimp", variant="primary", size="lg")
+            r_pi = gr.Button("📷 Use the last Raspberry Pi photo", variant="secondary", size="sm")
+            r_gem = gr.Checkbox(value=GEM.available(), label="🤖 Double-check with Gemini AI",
+                                info=("Needs internet; the photo is sent to Google." if GEM.available() else
+                                      "Not set up yet: tick it and press Check to see how (free key)."))
+            with gr.Accordion("⚙️ Advanced settings", open=False):
+                r_close = gr.Checkbox(value=False, label="One shrimp, close-up (check the whole photo)")
+                r_conf = gr.Slider(0.01, 0.2, RS.YOLOE_CONF, step=0.01, label="Shrimp-finding sensitivity",
+                                   info="Lower finds more shrimp, higher finds only clear ones.")
+                gr.Markdown("<small>Counting blends all shrimp finders automatically (our 2 models + Roboflow when "
+                            "online). Leftover feed is checked the same way.</small>")
+                r_finder = gr.State(RS.finders()[0])
+                r_feed = gr.State(RS.feed_sources()[0])
+        with gr.Column(scale=1):
+            r_verdict = gr.HTML(UIX.empty("🦞", "Add a photo and press Check shrimp."))
+            r_out = gr.Image(label="Checked shrimp (green = healthy, red = sick, orange = unsure)", height=320)
+            r_md = gr.Markdown()
+            with gr.Accordion("📊 Share of shrimp in each class", open=False):
+                r_probs = gr.Label(show_label=False, num_top_classes=6)
+    outs = [r_verdict, r_probs, r_out, r_md]
+    ins = [r_close, r_conf, r_gem, r_finder, r_feed]
+    r_btn.click(real_check, [r_img] + ins, outs)
+    r_pi.click(real_from_pi, ins, [r_img] + outs)
 
 
 def home_status():
@@ -694,12 +803,15 @@ if __name__ == "__main__":
     ap.add_argument("--lan", action="store_true",
                     help="listen on all networks so the Raspberry Pi / phones on the same Wi-Fi can reach it")
     ap.add_argument("--no-browser", action="store_true")
+    ap.add_argument("--public", action="store_true",
+                    help="also open a public https link (Cloudflare tunnel, needs tools/cloudflared.exe) with a login")
     a = ap.parse_args()
     load_models(a.models)
     CAPTURE_DIR.mkdir(exist_ok=True)
     load_pi_history()
     if a.share:
-        build_ui().launch(server_name="127.0.0.1", server_port=a.port, share=True, inbrowser=True,
+        print("Login for the public link is in", LOGIN_FILE)
+        build_ui().launch(server_name="127.0.0.1", server_port=a.port, share=True, inbrowser=True, auth=site_login(),
                           theme=gr.themes.Soft(primary_hue="teal"), css=CSS, head=UIX.HEAD, allowed_paths=[str(CAPTURE_DIR)])
     else:
         import uvicorn
@@ -711,4 +823,8 @@ if __name__ == "__main__":
         print("Raspberry Pi token file:", TOKEN_FILE)
         if not a.no_browser:
             threading.Timer(3, webbrowser.open, [f"http://127.0.0.1:{a.port}"]).start()
-        uvicorn.run(build_app(build_ui()), host=host, port=a.port, log_level="warning")
+        auth = None
+        if a.public:
+            auth = site_login()
+            start_public_link(a.port)
+        uvicorn.run(build_app(build_ui(), auth), host=host, port=a.port, log_level="warning")
